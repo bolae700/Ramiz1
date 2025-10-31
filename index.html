@@ -1,0 +1,643 @@
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ramiz's Portfolio</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Dancing+Script:wght@500&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #0e6994;
+            --dark-blue: #031d29;
+            --white: #ffffff;
+            --transition-bounce: cubic-bezier(0.68, -0.6, 0.32, 1.6);
+            --transition-swift: cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: var(--white);
+            background-color: var(--dark-blue);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        .font-arabic {
+            font-family: 'Tajawal', sans-serif;
+        }
+        
+        /* --- Custom Scrollbar --- */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(3, 29, 41, 0.5); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: var(--primary-blue); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--white); }
+
+        /* --- Main Structure & Background --- */
+        .portfolio-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .animated-background {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 1;
+            background: linear-gradient(45deg, var(--primary-blue), var(--dark-blue));
+            background-size: 200% 200%;
+            animation: animated-gradient 20s ease infinite;
+        }
+        .shape {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            filter: blur(2px);
+            will-change: transform;
+            animation: float 20s ease-in-out infinite alternate;
+        }
+
+        /* --- Content Window (WIDER) --- */
+        .content-frame {
+            position: relative;
+            width: 90vw;
+            max-width: 380px; /* WIDENED for a more premium feel */
+            height: 450px;
+            z-index: 10;
+            margin-bottom: calc(65px + 30px);
+            max-height: calc(100% - (65px + 40px));
+        }
+
+        .window {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            background: var(--dark-blue);
+            border: 2px solid var(--primary-blue);
+            border-radius: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            
+            visibility: hidden;
+            opacity: 0;
+            transform: translateX(-100vw) scale(0.8) rotate(-15deg);
+            transition: all 0.7s var(--transition-bounce);
+            will-change: transform, opacity;
+        }
+        .window.active {
+            visibility: visible;
+            opacity: 1;
+            transform: translateX(0) scale(1) rotate(0);
+        }
+        .window.exiting {
+            transform: translateX(100vw) scale(0.8) rotate(15deg);
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        /* --- Navigation Bar (WIDER) --- */
+        .nav-bar {
+            position: absolute;
+            bottom: 20px;
+            width: 90%;
+            max-width: 380px; /* WIDENED to match content frame */
+            height: 65px;
+            background: var(--dark-blue);
+            border: 2px solid var(--primary-blue);
+            border-radius: 999px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 20;
+            padding: 0 0.5rem;
+        }
+        .nav-indicator {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            height: calc(100% - 10px);
+            border-radius: 999px;
+            background-color: var(--primary-blue);
+            z-index: -1;
+            will-change: transform, width;
+            transition: all 0.5s var(--transition-bounce);
+        }
+        .nav-button {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            height: 100%;
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-blue);
+            transition: color 0.3s ease, transform 0.3s var(--transition-bounce);
+            will-change: transform, color;
+        }
+        .nav-button:hover { transform: scale(1.2); }
+        .nav-button.active { color: var(--white); }
+        .nav-button svg { width: 30px; height: 30px; }
+        
+        /* --- Home Window --- */
+        #home { gap: 1rem; }
+        .profile-pic {
+            width: 120px; height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--primary-blue);
+            transition: all 0.5s var(--transition-bounce);
+            will-change: transform;
+        }
+        .name-container { position: relative; display: inline-block; }
+        .name { font-size: 2.2rem; font-weight: 700; letter-spacing: 0.05em; display: flex; align-items: center; }
+        .name-note { display: inline-block; margin-left: 0.5rem; animation: dance 2s ease-in-out infinite; }
+        .floating-note { position: absolute; opacity: 0; color: var(--primary-blue); }
+        .floating-note.note1 { top: 0; left: 105%; font-size: 1.2rem; }
+        .floating-note.note2 { top: 8px; left: 110%; font-size: 0.8rem; }
+        .quote { font-family: 'Dancing Script', cursive; font-size: 1.2rem; color: rgba(255,255,255,0.9); max-width: 280px; line-height: 1.6; }
+        .status { display: flex; align-items: center; gap: 0.5rem; letter-spacing: 0.1em; font-weight: 600; }
+        .heart { color: #f43f5e; animation: beat 1.5s ease-in-out infinite; }
+        
+        /* --- Music Window --- */
+        #music { justify-content: flex-start; gap: 0.75rem; }
+        #music > *:not(.playlist-container) { flex-shrink: 0; width: 100%; }
+        #music h2 { font-size: 1.5rem; font-weight: 700; }
+        .now-playing { padding: 0.75rem; background: var(--primary-blue); border-radius: 1rem; text-align: center; }
+        .track-title { font-size: 1.1rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .track-artist { font-size: 0.8rem; opacity: 0.8; }
+        .progress-bar-container { height: 8px; background: #052535; border-radius: 4px; cursor: pointer; }
+        .progress-bar { width: 0%; height: 100%; background: var(--white); border-radius: 4px; }
+        
+        /* --- Music Player Controls (REDESIGNED & FIXED) --- */
+        .controls { display: flex; align-items: center; justify-content: center; gap: 1.5rem; padding: 0.5rem 0; }
+        .control-button { 
+            background: none; 
+            border: none; 
+            cursor: pointer;
+            transition: transform 0.2s var(--transition-bounce), box-shadow 0.2s ease, color 0.2s ease;
+            will-change: transform, box-shadow, color;
+        }
+        .control-button:hover {
+            transform: scale(1.15);
+        }
+        #play-pause-btn { 
+            width: 60px; height: 60px; 
+            background: var(--primary-blue); 
+            border-radius: 50%; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            color: var(--white);
+        }
+        #play-pause-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 15px var(--primary-blue);
+        }
+        #play-pause-btn svg { width: 32px; height: 32px; }
+        #play-icon svg { margin-left: 3px; }
+        .prev-next-btn {
+            color: var(--primary-blue);
+        }
+        .prev-next-btn:hover {
+            color: var(--white);
+        }
+        .prev-next-btn svg { width: 28px; height: 28px; }
+        
+        /* --- Professional Playlist --- */
+        .playlist-container { flex-grow: 1; overflow-y: auto; padding-right: 0.5rem; min-height: 0; }
+        .playlist-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 0.75rem;
+            background: rgba(14, 105, 148, 0.2);
+            cursor: pointer;
+            text-align: left;
+            transition: background-color 0.3s var(--transition-swift);
+        }
+        .playlist-item:hover { background: rgba(14, 105, 148, 0.4); }
+        .playlist-item.active {
+            background: var(--primary-blue);
+            color: var(--white);
+        }
+        .track-info {
+            flex-grow: 1;
+            overflow: hidden;
+        }
+        .track-info p {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .item-title {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        .item-artist {
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+        .playlist-item.active .item-artist {
+            opacity: 0.9;
+        }
+        .playing-indicator {
+            width: 20px;
+            height: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            flex-shrink: 0;
+        }
+        .playlist-item.active .playing-indicator { opacity: 1; }
+        .playing-indicator span {
+            width: 4px;
+            background-color: var(--white);
+            border-radius: 2px;
+            display: inline-block;
+        }
+        .music-playing .playlist-item.active .playing-indicator span:nth-child(1) { height: 100%; animation: dance-bar 1.2s ease-in-out infinite 0.1s; }
+        .music-playing .playlist-item.active .playing-indicator span:nth-child(2) { height: 60%; animation: dance-bar 1.2s ease-in-out infinite 0.3s; }
+        .music-playing .playlist-item.active .playing-indicator span:nth-child(3) { height: 80%; animation: dance-bar 1.2s ease-in-out infinite 0.5s; }
+
+        /* --- Clock Window --- */
+        #clock { gap: 1rem; }
+        .time { font-size: 3.5rem; font-weight: 700; letter-spacing: 0.1em; }
+        .date { font-size: 1rem; opacity: 0.8; letter-spacing: 0.1em; }
+
+        /* --- Animations --- */
+        @keyframes animated-gradient { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        @keyframes float { 0% { transform: translateY(0px) scale(1); } 50% { transform: translateY(-40px) scale(1.1); } 100% { transform: translateY(0px) scale(1); } }
+        @keyframes dance { 0%, 100% { transform: translateY(0) rotate(-8deg); } 50% { transform: translateY(-8px) rotate(8deg); } }
+        @keyframes beat { 0%, 100% { transform: scale(1); } 10% { transform: scale(0.9); } 30% { transform: scale(1.2); } 50% { transform: scale(1); } }
+        @keyframes float-note { 0% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(-40px) scale(0.5); opacity: 0; } }
+        .name-container:hover .floating-note.note1 { animation: float-note 1.5s ease-out infinite 0.2s; }
+        .name-container:hover .floating-note.note2 { animation: float-note 1.5s ease-out infinite 0.5s; }
+        @keyframes dance-bar { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
+        @keyframes bounce-in-up { from { opacity: 0; transform: translateY(40px) scale(0.9); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        
+        .content-item { animation: bounce-in-up 0.7s var(--transition-bounce) forwards; }
+        .window.active .content-item { opacity: 0; }
+        .window.active .content-item:nth-child(1) { animation-delay: 0.20s; }
+        .window.active .content-item:nth-child(2) { animation-delay: 0.25s; }
+        .window.active .content-item:nth-child(3) { animation-delay: 0.30s; }
+        .window.active .content-item:nth-child(4) { animation-delay: 0.35s; }
+        .window.active .content-item:nth-child(5) { animation-delay: 0.40s; }
+        
+        /* --- Responsiveness --- */
+        @media (max-height: 700px) {
+            .content-frame { margin-bottom: calc(65px + 20px); }
+            .nav-bar { bottom: 10px; }
+        }
+        @media (max-width: 420px) { /* Adjusted breakpoint for wider layout */
+            .nav-bar { height: 60px; }
+            .content-frame { margin-bottom: calc(60px + 20px); max-height: calc(100% - (60px + 30px));}
+            .name { font-size: 2rem; }
+            .time { font-size: 2.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <main class="portfolio-container">
+        <div class="animated-background">
+            <div class="shape" style="width: 200px; height: 200px; top: 10%; left: 5%; animation-duration: 25s;"></div>
+            <div class="shape" style="width: 100px; height: 100px; top: 20%; left: 80%; animation-duration: 30s; animation-delay: 5s;"></div>
+            <div class="shape" style="width: 150px; height: 150px; top: 70%; left: 10%; animation-duration: 20s; animation-delay: 2s;"></div>
+            <div class="shape" style="width: 120px; height: 120px; top: 65%; left: 85%; animation-duration: 35s; animation-delay: 7s;"></div>
+            <div class="shape" style="width: 80px; height: 80px; top: 80%; left: 50%; animation-duration: 18s; animation-delay: 3s;"></div>
+        </div>
+
+        <div class="content-frame">
+            <div id="home" class="window active">
+                <img src="https://xatimg.com/image/cFtqrk0jef9a.png" alt="Ramiz" class="content-item profile-pic"/>
+                <div class="content-item name-container">
+                    <h1 class="name">Ramiz <span class="name-note">♪</span></h1>
+                    <span class="floating-note note1">♪</span>
+                    <span class="floating-note note2">♪</span>
+                </div>
+                <p class="content-item quote font-arabic">فاكر ي قلبي لم كانو بين ادينا كان كل شي ف الدنيا صعب يهون علينا</p>
+                <div class="content-item status">
+                    <span class="heart">❤︎</span>
+                    <span>JUST ENJOY</span>
+                    <span class="heart">❤︎</span>
+                </div>
+            </div>
+
+            <div id="music" class="window">
+                <audio id="audio-player"></audio>
+                <h2 class="content-item">Music Player</h2>
+                <div class="content-item now-playing">
+                    <h3 class="track-title font-arabic">Select a song</h3>
+                    <p class="track-artist font-arabic">-</p>
+                </div>
+                <div class="content-item progress-bar-container">
+                    <div class="progress-bar"></div>
+                </div>
+                <div class="content-item controls">
+                    <button type="button" id="prev-btn" class="control-button prev-next-btn" aria-label="Previous Track"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.75 5.653c0-1.426-1.529-2.33-2.779-1.643l-7.58 4.348a2.25 2.25 0 000 3.99l7.58 4.347c1.25.717 2.779-.217 2.779-1.643V5.653z"></path><path d="M8.25 5.25v13.5a.75.75 0 01-1.5 0V5.25a.75.75 0 011.5 0z"></path></svg></button>
+                    <button type="button" id="play-pause-btn" class="control-button" aria-label="Play"><span id="play-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M4.5 5.653c0-1.426 1.529-2.33 2.779-1.643l11.54 6.647c1.295.742 1.295 2.545 0 3.286L7.279 20.99c-1.25.717-2.779-.217-2.779-1.643V5.653z" clip-rule="evenodd"></path></svg></span><span id="pause-icon" style="display: none;"><svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M6.75 5.25a.75.75 0 00-.75.75v12a.75.75 0 00.75.75h2.25a.75.75 0 00.75-.75v-12a.75.75 0 00-.75-.75H6.75zm8.25 0a.75.75 0 00-.75.75v12a.75.75 0 00.75.75h2.25a.75.75 0 00.75-.75v-12a.75.75 0 00-.75-.75h-2.25z" clip-rule="evenodd"></path></svg></span></button>
+                    <button type="button" id="next-btn" class="control-button prev-next-btn" aria-label="Next Track"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5.25 5.653c0-1.426 1.529-2.33 2.779-1.643l7.58 4.348a2.25 2.25 0 010 3.99l-7.58 4.347c-1.25.717-2.779-.217-2.779-1.643V5.653z"></path><path d="M15.75 5.25v13.5a.75.75 0 001.5 0V5.25a.75.75 0 00-1.5 0z"></path></svg></button>
+                </div>
+                <div class="playlist-container content-item"></div>
+            </div>
+            
+            <div id="clock" class="window">
+                 <div class="content-item time"></div>
+                 <div class="content-item date font-arabic"></div>
+            </div>
+        </div>
+
+        <nav class="nav-bar">
+            <div class="nav-indicator"></div>
+            <button type="button" class="nav-button active" data-tab="home" aria-label="Home" aria-current="page"><svg fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955a1.5 1.5 0 012.122 0l8.954 8.955M2.25 12V21a.75.75 0 00.75.75h5.25v-6h4.5v6h5.25a.75.75 0 00.75-.75V12M12 2.25l.008.008L12 2.25z"></path></svg></button>
+            <button type="button" class="nav-button" data-tab="music" aria-label="Music"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55A4.001 4.001 0 1014 17V7h4V3h-6z"></path></svg></button>
+            <button type="button" class="nav-button" data-tab="clock" aria-label="Clock"><svg fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></button>
+        </nav>
+    </main>
+
+    <script>
+        const PortfolioApp = {
+            state: {
+                activeTab: 'home',
+                currentTrackIndex: 0,
+                isPlaying: false,
+                audioContext: null,
+                lastTime: '',
+            },
+            elements: {},
+            constants: {
+                tracks: [
+                    { url: "https://audio.jukehost.co.uk/Qza0G0uteivUbnqbMN65h7tScTqGXj0H", title: "Bkol El Omr", artist: "Hany Shaker" },
+                    { url: "https://audio.jukehost.co.uk/dmaLgqRDUPIVyubzuMnNMXWqJZi46jfI", title: "El Hob El2deem", artist: "Fadl Shaker" },
+                    { url: "https://audio.jukehost.co.uk/wJzdAUKIoqOzSocuRaY6VWhJF9dxVoNl", title: "Bkhaf", artist: "Hamada Helal" },
+                ]
+            },
+
+            init() {
+                this.cacheDOMElements();
+                this.setupInitialUI();
+                this.bindEvents();
+            },
+
+            cacheDOMElements() {
+                this.elements.portfolioContainer = document.querySelector('.portfolio-container');
+                this.elements.navButtons = document.querySelectorAll('.nav-button');
+                this.elements.navIndicator = document.querySelector('.nav-indicator');
+                this.elements.windows = document.querySelectorAll('.window');
+                this.elements.timeEl = document.querySelector('#clock .time');
+                this.elements.dateEl = document.querySelector('#clock .date');
+                this.elements.audioPlayer = document.getElementById('audio-player');
+                this.elements.playPauseBtn = document.getElementById('play-pause-btn');
+                this.elements.playIcon = document.getElementById('play-icon');
+                this.elements.pauseIcon = document.getElementById('pause-icon');
+                this.elements.nextBtn = document.getElementById('next-btn');
+                this.elements.prevBtn = document.getElementById('prev-btn');
+                this.elements.progressBar = document.querySelector('.progress-bar');
+                this.elements.progressBarContainer = document.querySelector('.progress-bar-container');
+                this.elements.trackTitleEl = document.querySelector('.track-title');
+                this.elements.trackArtistEl = document.querySelector('.track-artist');
+                this.elements.playlistEl = document.querySelector('.playlist-container');
+            },
+            
+            debounce(func, delay) {
+                let timeout;
+                return (...args) => {
+                    clearTimeout(timeout);
+                    timeout = setTimeout(() => func.apply(this, args), delay);
+                };
+            },
+
+            setupInitialUI() {
+                this.renderPlaylist();
+                this.loadTrack(this.state.currentTrackIndex);
+                this.startClock();
+                
+                setTimeout(() => this.updateNavIndicator(), 50);
+                window.addEventListener('resize', this.debounce(() => this.updateNavIndicator(), 100));
+            },
+
+            bindEvents() {
+                this.elements.navButtons.forEach(button => {
+                    button.addEventListener('mouseenter', () => this.playSound('hover'));
+                    button.addEventListener('click', () => this.switchTab(button.dataset.tab));
+                });
+                this.elements.playPauseBtn.addEventListener('click', () => this.togglePlayPause());
+                this.elements.nextBtn.addEventListener('click', () => this.playNextTrack());
+                this.elements.prevBtn.addEventListener('click', () => this.playPrevTrack());
+                this.elements.audioPlayer.addEventListener('timeupdate', () => this.updateProgress());
+                this.elements.audioPlayer.addEventListener('ended', () => this.playNextTrack());
+                this.elements.progressBarContainer.addEventListener('click', (e) => this.seek(e));
+            },
+            
+            playSound(type) {
+                if (!this.state.audioContext && (window.AudioContext || window.webkitAudioContext)) {
+                    try { this.state.audioContext = new (window.AudioContext || window.webkitAudioContext)(); } 
+                    catch (e) { console.error("AudioContext not supported.", e); return; }
+                }
+                const audioCtx = this.state.audioContext;
+                if (!audioCtx) return;
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                const now = audioCtx.currentTime;
+                gain.gain.setValueAtTime(0, now);
+
+                switch(type) {
+                    case 'click':
+                        osc.type = 'sine'; osc.frequency.setValueAtTime(523.25, now);
+                        gain.gain.linearRampToValueAtTime(0.3, now + 0.01).exponentialRampToValueAtTime(0.0001, now + 0.1);
+                        break;
+                    case 'hover':
+                        osc.type = 'triangle'; osc.frequency.setValueAtTime(783.99, now);
+                        gain.gain.linearRampToValueAtTime(0.1, now + 0.01).exponentialRampToValueAtTime(0.0001, now + 0.1);
+                        break;
+                    case 'transition':
+                         osc.type = 'sine'; osc.frequency.setValueAtTime(200, now);
+                         osc.frequency.exponentialRampToValueAtTime(800, now + 0.3);
+                         gain.gain.linearRampToValueAtTime(0.2, now + 0.01).exponentialRampToValueAtTime(0.0001, now + 0.3);
+                        break;
+                }
+                osc.start(now);
+                osc.stop(now + 0.3);
+            },
+            
+            switchTab(tab) {
+                if (tab === this.state.activeTab) return;
+                this.playSound('click');
+                this.playSound('transition');
+                
+                const currentWindow = document.getElementById(this.state.activeTab);
+                const newWindow = document.getElementById(tab);
+                const currentButton = document.querySelector('.nav-button.active');
+                const newButton = document.querySelector(`.nav-button[data-tab="${tab}"]`);
+
+                currentButton.classList.remove('active');
+                currentButton.removeAttribute('aria-current');
+                
+                currentWindow.classList.add('exiting');
+                currentWindow.addEventListener('transitionend', () => {
+                    currentWindow.classList.remove('active', 'exiting');
+                }, { once: true });
+
+                newWindow.classList.add('active');
+                newButton.classList.add('active');
+                newButton.setAttribute('aria-current', 'page');
+                
+                this.state.activeTab = tab;
+                this.updateNavIndicator();
+            },
+
+            updateNavIndicator() {
+                const activeButton = document.querySelector('.nav-button.active');
+                if (activeButton) {
+                    this.elements.navIndicator.style.width = `${activeButton.offsetWidth - 10}px`;
+                    this.elements.navIndicator.style.transform = `translate(${activeButton.offsetLeft + 5}px, -50%)`;
+                }
+            },
+
+            startClock() {
+                this.updateClock();
+                setInterval(() => this.updateClock(), 1000);
+            },
+            
+            updateClock() {
+                const now = new Date();
+                const newTime = now.toLocaleTimeString('en-US', { timeZone: 'Africa/Cairo', hour: 'numeric', minute: '2-digit', hour12: true });
+                if (newTime !== this.state.lastTime) {
+                    this.state.lastTime = newTime;
+                    this.elements.timeEl.textContent = newTime;
+                }
+                this.elements.dateEl.textContent = now.toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            },
+
+            loadTrack(index) {
+                const track = this.constants.tracks[index];
+                this.elements.audioPlayer.src = track.url;
+                this.elements.trackTitleEl.textContent = track.title;
+                this.elements.trackArtistEl.textContent = track.artist;
+                
+                const currentActive = this.elements.playlistEl.querySelector('.playlist-item.active');
+                if (currentActive) currentActive.classList.remove('active');
+                
+                const newActive = this.elements.playlistEl.children[index];
+                if (newActive) {
+                    newActive.classList.add('active');
+                    newActive.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            },
+
+            togglePlayPause() {
+                this.playSound('click');
+                this.state.isPlaying ? this.pauseTrack() : this.playTrack();
+            },
+
+            playTrack() {
+                this.state.isPlaying = true;
+                this.elements.audioPlayer.play().catch(e => console.error("Audio playback failed:", e));
+                this.elements.playIcon.style.display = 'none';
+                this.elements.pauseIcon.style.display = 'block';
+                this.elements.playPauseBtn.setAttribute('aria-label', 'Pause');
+                this.elements.portfolioContainer.classList.add('music-playing');
+            },
+
+            pauseTrack() {
+                this.state.isPlaying = false;
+                this.elements.audioPlayer.pause();
+                this.elements.playIcon.style.display = 'block';
+                this.elements.pauseIcon.style.display = 'none';
+                this.elements.playPauseBtn.setAttribute('aria-label', 'Play');
+                this.elements.portfolioContainer.classList.remove('music-playing');
+            },
+            
+            playNextTrack() {
+                this.playSound('click');
+                this.state.currentTrackIndex = (this.state.currentTrackIndex + 1) % this.constants.tracks.length;
+                this.loadTrack(this.state.currentTrackIndex);
+                if (this.state.isPlaying) this.playTrack();
+            },
+
+            playPrevTrack() {
+                this.playSound('click');
+                this.state.currentTrackIndex = (this.state.currentTrackIndex - 1 + this.constants.tracks.length) % this.constants.tracks.length;
+                this.loadTrack(this.state.currentTrackIndex);
+                if (this.state.isPlaying) this.playTrack();
+            },
+
+            updateProgress() {
+                const { duration, currentTime } = this.elements.audioPlayer;
+                if(isFinite(duration) && duration > 0) {
+                    const progressPercent = (currentTime / duration) * 100;
+                    this.elements.progressBar.style.width = `${progressPercent}%`;
+                }
+            },
+            
+            seek(e) {
+                const rect = this.elements.progressBarContainer.getBoundingClientRect();
+                const clickX = e.clientX - rect.left;
+                const width = rect.width;
+                const duration = this.elements.audioPlayer.duration;
+                if (isFinite(duration) && duration > 0) {
+                  this.elements.audioPlayer.currentTime = (clickX / width) * duration;
+                }
+            },
+            
+            renderPlaylist() {
+                this.elements.playlistEl.innerHTML = ''; 
+                this.constants.tracks.forEach((track, index) => {
+                    const item = document.createElement('div');
+                    item.className = "playlist-item";
+                    item.innerHTML = `
+                        <div class="playing-indicator">
+                            <span></span><span></span><span></span>
+                        </div>
+                        <div class="track-info">
+                            <p class="item-title font-arabic">${track.title}</p>
+                            <p class="item-artist font-arabic">${track.artist}</p>
+                        </div>
+                    `;
+                    item.addEventListener('click', () => {
+                        this.playSound('click');
+                        this.state.currentTrackIndex = index;
+                        this.loadTrack(index);
+                        this.playTrack();
+                    });
+                    this.elements.playlistEl.appendChild(item);
+                });
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => PortfolioApp.init());
+    </script>
+</body>
+</html>
